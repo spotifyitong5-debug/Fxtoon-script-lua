@@ -1,0 +1,233 @@
+-- ==========================================
+-- หน้าต่างแก้ไขโค้ด by Toon (Mobile & Tablet)
+-- ความเร็วรันรัวๆ 0.01 วินาที
+-- ==========================================
+
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- ป้องกันการเปิดซ้ำ
+if CoreGui:FindFirstChild("ToonCodeEditor") then
+    CoreGui.ToonCodeEditor:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ToonCodeEditor"
+ScreenGui.Parent = CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- หน้าต่างหลัก (ความสูง 280)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+MainFrame.Position = UDim2.new(0.5, -200, 0.5, -140)
+MainFrame.Size = UDim2.new(0, 400, 0, 280)
+MainFrame.Active = true
+MainFrame.Draggable = true -- รองรับการลากบนมือถือและแท็บเล็ต
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 10)
+MainCorner.Parent = MainFrame
+
+-- แถบหัวข้อ
+local TitleBar = Instance.new("TextLabel")
+TitleBar.Name = "TitleBar"
+TitleBar.Parent = MainFrame
+TitleBar.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+TitleBar.Size = UDim2.new(1, 0, 0, 38)
+TitleBar.Font = Enum.Font.SourceSansBold
+TitleBar.Text = "  แก้ไขโค้ด by Toon"
+TitleBar.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleBar.TextSize = 16
+TitleBar.TextXAlignment = Enum.TextXAlignment.Left
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 10)
+TitleCorner.Parent = TitleBar
+
+-- ปุ่มปิด (กากบาท X) มุมขวาบน
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Parent = TitleBar
+CloseBtn.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+CloseBtn.Position = UDim2.new(1, -35, 0, 6)
+CloseBtn.Size = UDim2.new(0, 26, 0, 26)
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 14
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 6)
+CloseCorner.Parent = CloseBtn
+
+-- ปุ่มย่อหน้าต่าง (เครื่องหมายขีด -) มุมขวาบน
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Name = "MinimizeBtn"
+MinimizeBtn.Parent = TitleBar
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(241, 196, 15)
+MinimizeBtn.Position = UDim2.new(1, -68, 0, 6)
+MinimizeBtn.Size = UDim2.new(0, 26, 0, 26)
+MinimizeBtn.Font = Enum.Font.SourceSansBold
+MinimizeBtn.Text = "-"
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.TextSize = 16
+
+local MinimizeCorner = Instance.new("UICorner")
+MinimizeCorner.CornerRadius = UDim.new(0, 6)
+MinimizeCorner.Parent = MinimizeBtn
+
+-- ช่องแก้ไขโค้ด (TextBox)
+local CodeBox = Instance.new("TextBox")
+CodeBox.Name = "CodeBox"
+CodeBox.Parent = MainFrame
+CodeBox.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+CodeBox.Position = UDim2.new(0, 10, 0, 48)
+CodeBox.Size = UDim2.new(1, -20, 0, 155)
+CodeBox.Font = Enum.Font.Code
+CodeBox.PlaceholderText = "-- พิมพ์หรือวางโค้ด Lua ที่นี่..."
+CodeBox.Text = ""
+CodeBox.TextColor3 = Color3.fromRGB(230, 230, 230)
+CodeBox.TextSize = 14
+CodeBox.TextXAlignment = Enum.TextXAlignment.Left
+CodeBox.TextYAlignment = Enum.TextYAlignment.Top
+CodeBox.ClearTextOnFocus = false
+CodeBox.MultiLine = true
+
+local BoxCorner = Instance.new("UICorner")
+BoxCorner.CornerRadius = UDim.new(0, 6)
+BoxCorner.Parent = CodeBox
+
+-- 1. ปุ่ม คัดลอกโค้ด
+local CopyBtn = Instance.new("TextButton")
+CopyBtn.Name = "CopyBtn"
+CopyBtn.Parent = MainFrame
+CopyBtn.BackgroundColor3 = Color3.fromRGB(52, 152, 219)
+CopyBtn.Position = UDim2.new(0, 10, 0, 215)
+CopyBtn.Size = UDim2.new(0, 120, 0, 45)
+CopyBtn.Font = Enum.Font.SourceSansBold
+CopyBtn.Text = "คัดลอกโค้ด"
+CopyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CopyBtn.TextSize = 14
+
+local CopyCorner = Instance.new("UICorner")
+CopyCorner.CornerRadius = UDim.new(0, 6)
+CopyCorner.Parent = CopyBtn
+
+-- 2. ปุ่ม รัน1ครั้ง
+local RunOnceBtn = Instance.new("TextButton")
+RunOnceBtn.Name = "RunOnceBtn"
+RunOnceBtn.Parent = MainFrame
+RunOnceBtn.BackgroundColor3 = Color3.fromRGB(46, 204, 113)
+RunOnceBtn.Position = UDim2.new(0, 140, 0, 215)
+RunOnceBtn.Size = UDim2.new(0, 120, 0, 45)
+RunOnceBtn.Font = Enum.Font.SourceSansBold
+RunOnceBtn.Text = "รัน1ครั้ง"
+RunOnceBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+RunOnceBtn.TextSize = 14
+
+local RunOnceCorner = Instance.new("UICorner")
+RunOnceCorner.CornerRadius = UDim.new(0, 6)
+RunOnceCorner.Parent = RunOnceBtn
+
+-- 3. ปุ่ม รันรัวๆ 0.01วิ
+local RunLoopBtn = Instance.new("TextButton")
+RunLoopBtn.Name = "RunLoopBtn"
+RunLoopBtn.Parent = MainFrame
+RunLoopBtn.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+RunLoopBtn.Position = UDim2.new(0, 270, 0, 215)
+RunLoopBtn.Size = UDim2.new(0, 120, 0, 45)
+RunLoopBtn.Font = Enum.Font.SourceSansBold
+RunLoopBtn.Text = "รันรัวๆ (0.01วิ)"
+RunLoopBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+RunLoopBtn.TextSize = 14
+
+local RunLoopCorner = Instance.new("UICorner")
+RunLoopCorner.CornerRadius = UDim.new(0, 6)
+RunLoopCorner.Parent = RunLoopBtn
+
+-- ==========================================
+-- ระบบการทำงานของปุ่มทั้งหมด
+-- ==========================================
+
+-- ปุ่มปิด (X)
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- ปุ่มย่อ/ขยายหน้าต่าง (-)
+local isMinimized = false
+MinimizeBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    if isMinimized then
+        MainFrame.Size = UDim2.new(0, 400, 0, 38)
+        CodeBox.Visible = false
+        CopyBtn.Visible = false
+        RunOnceBtn.Visible = false
+        RunLoopBtn.Visible = false
+        MinimizeBtn.Text = "+"
+    else
+        MainFrame.Size = UDim2.new(0, 400, 0, 280)
+        CodeBox.Visible = true
+        CopyBtn.Visible = true
+        RunOnceBtn.Visible = true
+        RunLoopBtn.Visible = true
+        MinimizeBtn.Text = "-"
+    end
+end)
+
+-- ฟังก์ชันคัดลอกโค้ด
+CopyBtn.MouseButton1Click:Connect(function()
+    if setclipboard then
+        setclipboard(CodeBox.Text)
+        CopyBtn.Text = "คัดลอกแล้ว!"
+        task.wait(1)
+        CopyBtn.Text = "คัดลอกโค้ด"
+    else
+        CopyBtn.Text = "ไม่รองรับคลิปบอร์ด"
+        task.wait(1)
+        CopyBtn.Text = "คัดลอกโค้ด"
+    end
+end)
+
+-- ฟังก์ชันรัน 1 ครั้ง
+RunOnceBtn.MouseButton1Click:Connect(function()
+    local code = CodeBox.Text
+    if code and code ~= "" then
+        pcall(function()
+            local func = loadstring(code)
+            if func then
+                func()
+            end
+        end)
+    end
+end)
+
+-- ฟังก์ชันรันรัวๆ ทุกๆ 0.01 วินาที
+local isLooping = false
+RunLoopBtn.MouseButton1Click:Connect(function()
+    isLooping = not isLooping
+    if isLooping then
+        RunLoopBtn.BackgroundColor3 = Color3.fromRGB(241, 196, 15)
+        RunLoopBtn.Text = "หยุดรันรัวๆ"
+        task.spawn(function()
+            while isLooping do
+                local code = CodeBox.Text
+                if code and code ~= "" then
+                    pcall(function()
+                        local func = loadstring(code)
+                        if func then
+                            func()
+                        end
+                    end)
+                end
+                task.wait(0.01)
+            end
+        end)
+    else
+        RunLoopBtn.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+        RunLoopBtn.Text = "รันรัวๆ (0.01วิ)"
+    end
+end)
